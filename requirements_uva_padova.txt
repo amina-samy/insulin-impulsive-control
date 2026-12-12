@@ -1,0 +1,6 @@
+# Only for validate_uva_padova.py (Section VII-J). Install AFTER requirements.txt, with:
+#   python -m pip install --no-deps simglucose==0.2.11
+# (--no-deps is needed because the metadata of simglucose pins gym==0.9.4, which cannot be built on recent
+#  Python versions; the patient model used here does not import gym.)
+# simglucose imports pkg_resources, which is provided by setuptools (setuptools < 81 keeps it available).
+setuptools<81

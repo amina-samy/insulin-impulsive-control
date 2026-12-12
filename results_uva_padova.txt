@@ -1,0 +1,25 @@
+Table 10 reconstruction: simglucose adults, protocol in the header of validate_uva_padova.py
+patients: adult#001, adult#002, adult#003, adult#004, adult#005, adult#006, adult#007, adult#008, adult#009, adult#010
+adult#001  fit RMSE  14.0  delta 10.0  p1 0.0032  D = [5.35 5.43 2.65 0.  ] U  TIR design  98.0  rule  96.7  none  22.0   [58 s]
+adult#002  fit RMSE   6.5  delta 20.0  p1 0.0030  D = [4.64 5.61 2.35 0.  ] U  TIR design  96.0  rule 100.0  none  38.3   [129 s]
+adult#003  fit RMSE  11.5  delta 15.0  p1 0.0030  D = [9.1  8.8  6.72 0.  ] U  TIR design  99.7  rule 100.0  none  18.7   [190 s]
+adult#004  fit RMSE   7.0  delta  1.2  p1 0.0030  D = [4.2  4.18 3.15 0.  ] U  TIR design  91.4  rule  94.0  none   0.0   [255 s]
+adult#005  fit RMSE   9.0  delta 15.0  p1 0.0030  D = [11.66 12.51  8.71  0.  ] U  TIR design 100.0  rule 100.0  none  22.4   [323 s]
+adult#006  fit RMSE  10.8  delta 15.0  p1 0.0032  D = [5.59 6.45 4.98 0.  ] U  TIR design  92.8  rule  96.6  none   0.0   [393 s]
+adult#007  fit RMSE   3.5  delta 10.0  p1 0.0030  D = [1.73 2.14 1.39 0.  ] U  TIR design  88.3  rule 100.0  none  10.8   [464 s]
+adult#008  fit RMSE   9.3  delta 10.0  p1 0.0030  D = [2.42 2.95 0.8  0.  ] U  TIR design 100.0  rule 100.0  none  30.6   [536 s]
+adult#009  fit RMSE  28.6  delta 15.0  p1 0.0033  D = [10.55 12.54  9.19  0.  ] U  TIR design  96.0  rule  95.3  none  13.8   [593 s]
+adult#010  fit RMSE   6.6  delta 20.0  p1 0.0030  D = [15.48  9.45  7.29  0.  ] U  TIR design  87.3  rule  95.0  none  15.7   [659 s]
+
+Medians and quartiles over the 10 patients (day 2, unseen meals)
+                       TIR %                 TAR %     patients TBR>0   lowest G
+  no insulin (basal only)  17.2 [11.6, 22.3]      82.8      0/10              139.2
+  carbohydrate rule        98.4 [95.7, 100.0]     0.8       1/10              69.7
+  model-based design       96.0 [91.7, 99.3]      4.0       1/10              69.6
+fitting RMSE (mg/dL): median 9.2 (3.5 to 28.6); fitted p1 at its lower bound 0.003 in 7 patients (range 0.0030 to 0.0033)
+design minus rule, TIR points: mean -2.8 (min -11.7, max 1.2); design better in 2 of 10
+daily total dose, design / rule: median ratio 0.95 ; bedtime dose zero in 10 of 10
+day 1 TIR medians: design 91.6, rule 97.8 ; largest glucose peak under the design 207.7
+hypoglycaemia under the design: adult#003 TBR 0.3 % (lowest G 69.6)
+total time: 659 s
+figure written: fig6_uva_padova.pdf / .eps

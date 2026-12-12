@@ -1,86 +1,216 @@
-========================================================================================== 
-1. DOSES OPTIMALES (SLSQP + gradient exact ; contrôle : L-BFGS-B) 
-==========================================================================================
-kappa* = [ 7.1074 10.718   5.2903  0.    ]  somme = 23.116  (26 % de KTOT)
-J(kappa*) = 172.7874   J(0) = 4.6508e+05   plancher wI*Ib^2*T = 153.475
-gradient (sensibilités) [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01] | gradient (adjoint) [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01]
-résidu KKT (gradient projeté sur [0,30]) = 1.5e-04
-  FD pas 1e-03 : erreur relative (2-norme) = 5.6e-03
-  FD pas 1e-04 : erreur relative (2-norme) = 2.7e-03
-Multi-départ (6 points initiaux x 2 solveurs) :
-  départ [7.11, 10.72, 5.29, 0.05] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-  départ [0, 0, 0, 0] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-  départ [30, 30, 30, 0] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-  départ [20, 20, 20, 10] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-  départ [5, 5, 5, 5] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-  départ [1, 25, 1, 25] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
-temps : 85 s
+Optimal doses used by all sections: kappa* = [ 7.1074 10.718   5.2903  0.    ]
 
 ========================================================================================== 
-2. INDICES CLINIQUES SUR LE JOUR NOMINAL (grille de 0,1 min) 
+1. OPTIMAL DOSES (SLSQP + exact gradient; checks: L-BFGS-B, trust-constr, Nelder-Mead, smoothing) 
 ==========================================================================================
-sans bolus      {'TIR': 87.0, 'TAR': 13.0, 'TBR': 0.0, 'peak': 245.0, 'nadir': 92.0}
-règle glucides   {'TIR': 95.8, 'TAR': 4.2, 'TBR': 0.0, 'peak': 198.7, 'nadir': 88.0}
+kappa* = [ 7.1074 10.718   5.2903  0.    ]  sum = 23.116  (26 % of kappa_tot)
+J(kappa*) = 172.7874   J(0) = 4.6508e+05   floor wI*Ib^2*T = 153.475   dose-dependent part = 19.31
+gradient (sensitivities) [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01] | gradient (adjoint) [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01]
+KKT residual (gradient projected on [0, 30]) = 1.5e-04
+  centred finite differences, step 1e-03: relative error (2-norm) = 5.5e-03
+  centred finite differences, step 1e-04: relative error (2-norm) = 3.2e-03
+Hessian of J in the three pre-meal doses, eigenvalues: [164. 184. 195.]  rho = 0.02, ratio max/rho = 9.8e+03
+Multi-start: the six starting vectors x two solvers
+  start [7.11, 10.72, 5.29, 0.05] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+  start [0, 0, 0, 0] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+  start [30, 30, 30, 0] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+  start [20, 20, 20, 10] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+  start [5, 5, 5, 5] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+  start [1, 25, 1, 25] -> [ 7.107 10.718  5.29   0.   ] [ 7.107 10.718  5.29   0.   ]  J=172.7874
+60 random starts in [0,30]^4 (SLSQP, seed 0): 60 converge to kappa*, 0 do not ; iterations min 32, max 246 ; max |J - J*| = 1.4e-04
+
+Table 2 (top): other solvers on the same cost, start [7.11, 10.72, 5.29, 0.05]
+  SLSQP         [ 7.1074 10.718   5.2903  0.    ] J = 172.78741  (9 iterations)
+  L-BFGS-B      [ 7.1074 10.718   5.2903  0.    ] J = 172.78740  (8 iterations)
+  trust-constr  [ 7.1074 10.718   5.2903  0.    ] J = 172.78741  (108 iterations)
+  Nelder-Mead   [7.10750e+00 1.07181e+01 5.29040e+00 1.00000e-04] J = 172.78744  (477 evaluations)
+  L-BFGS-B with scipy's default tolerances from (20, 20, 20, 20): 27 iterations, J = 172.78741 (iteration counts depend on the start, the solver tolerances and the scipy version; the doses do not)
+Table 2 (bottom): SLSQP on the cost with (x)_+ replaced by (x + sqrt(x^2 + eps^2))/2
+  eps = 1.0   [ 7.5108 11.0972  5.7057  0.    ] J = 176.1482
+  eps = 0.2   [ 7.1331 10.7411  5.3173  0.    ] J = 172.9391
+  eps = 0.05  [ 7.1092 10.7195  5.2922  0.    ] J = 172.8000
+
+Forward-backward sweep with relaxation omega: kappa <- proj_[0,30]( kappa - omega * grad / rho )
+  omega = 1 (no relaxation), from kappa = 0, first 8 sweeps (three pre-meal doses): [[30.0, 30.0, 30.0], [0.0, 0.0, 0.0], [30.0, 30.0, 30.0], [0.0, 0.0, 0.0], [30.0, 30.0, 30.0], [0.0, 0.0, 0.0], [30.0, 30.0, 30.0], [0.0, 0.0, 0.0]]
+  omega = 0.0001: (start, J after 100 sweeps, J after 1500 sweeps); J* = 172.8: [([0, 0, 0, 0], 278.8, 202.7), ([5, 5, 5, 5], 244.7, 190.3)]
+  omega = 0.0002: (start, J after 100 sweeps, J after 1500 sweeps); J* = 172.8: [([0, 0, 0, 0], 271.1, 173.8), ([5, 5, 5, 5], 239.9, 172.8)]
+time: 592 s
+
+========================================================================================== 
+2. NOMINAL DAY (0.1 min grid) 
+==========================================================================================
+no bolus        {'TIR': 87.0, 'TAR': 13.0, 'TBR': 0.0, 'peak': 245.0, 'nadir': 92.0}
+carbohydrate rule {'TIR': 95.8, 'TAR': 4.2, 'TBR': 0.0, 'peak': 198.7, 'nadir': 88.0}
 kappa*           {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
-temps total G>180 sous kappa* : 5.6 min ; pic max 180.05 ; min 85.89
-pics de G sous kappa*: [np.float64(180.0), np.float64(180.1), np.float64(180.0)]  sans bolus: [np.float64(223.1), np.float64(245.0), np.float64(212.1)]
-pics de X : [np.float64(0.0121), np.float64(0.0183), np.float64(0.009)]  retard théorique ln(n/p2)/(n-p2) = 30.0 min
-pics de m : [np.float64(6.62), np.float64(7.73), np.float64(6.07)]
-doses par gramme : [np.float64(0.118), np.float64(0.153), np.float64(0.096)]
-doses en unités (D = 15 kappa V_I / 1000, V_I = 8,4 L) : [np.float64(0.9), np.float64(1.35), np.float64(0.67)]
+total time with G > 180 under kappa*: 5.6 min ; max 180.05 ; min 85.89
+G peaks under kappa*: [np.float64(180.0), np.float64(180.1), np.float64(180.0)]  without bolus: [np.float64(223.1), np.float64(245.0), np.float64(212.1)]
+X peaks: [np.float64(0.0121), np.float64(0.0183), np.float64(0.009)]  theoretical delay ln(n/p2)/(n-p2) = 30.0 min
+m peaks: [np.float64(6.62), np.float64(7.73), np.float64(6.07)]
+Table 3, doses per gram of carbohydrate: [np.float64(0.118), np.float64(0.153), np.float64(0.096)]
+Doses in insulin units (D = 15 kappa V_I k_e / (1000 n), V_I = 8.4 L, k_e = 0.138 /min): [2.47 3.73 1.84] total 8.04 U
 
 ========================================================================================== 
-3. SENSIBILITÉ : erreurs de dose, repas sautés ou retardés, p3 multiplié 
+3. DOSING ERRORS, SKIPPED OR DELAYED MEALS, p3 MULTIPLIED 
 ==========================================================================================
-facteur 1 {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
-facteur 2 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 155.6, 'nadir': 79.4}
-facteur 3 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 136.6, 'nadir': 72.9}
-facteur 4 {'TIR': 96.1, 'TAR': 0.0, 'TBR': 3.9, 'peak': 121.4, 'nadir': 66.6}
-facteur 5 {'TIR': 91.8, 'TAR': 0.0, 'TBR': 8.2, 'peak': 109.1, 'nadir': 60.7}
-facteur 6 {'TIR': 83.3, 'TAR': 0.0, 'TBR': 16.7, 'peak': 98.9, 'nadir': 54.8}
-facteur 8 {'TIR': 68.9, 'TAR': 0.0, 'TBR': 31.1, 'peak': 92.0, 'nadir': 45.5}
-Petit-déj. sauté   {'TIR': 99.8, 'TAR': 0.2, 'TBR': 0.0, 'peak': 180.0, 'nadir': 70.8}
-Déjeuner sauté     {'TIR': 94.7, 'TAR': 0.2, 'TBR': 5.1, 'peak': 180.0, 'nadir': 62.8}
-Dîner sauté        {'TIR': 99.7, 'TAR': 0.3, 'TBR': 0.0, 'peak': 180.1, 'nadir': 75.4}
-Tous sautés        {'TIR': 94.9, 'TAR': 0.0, 'TBR': 5.1, 'peak': 92.0, 'nadir': 62.8}
-Retard 90 min      {'TIR': 84.6, 'TAR': 10.6, 'TBR': 4.8, 'peak': 222.9, 'nadir': 63.1}
-p3 x 1 {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
-p3 x 2 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 155.6, 'nadir': 79.4}
-p3 x 3 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 136.6, 'nadir': 72.9}
-p3 x 4 {'TIR': 96.1, 'TAR': 0.0, 'TBR': 3.9, 'peak': 121.4, 'nadir': 66.6}
-optimum avec w_hypo = 0 : [ 7.107 10.718  5.29   0.   ] (identique : le terme hypo est inactif)
+Table 7 (pre-meal doses multiplied by f):
+  f = 1 {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  f = 2 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 155.6, 'nadir': 79.4}
+  f = 3 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 136.6, 'nadir': 72.9}
+  f = 4 {'TIR': 96.1, 'TAR': 0.0, 'TBR': 3.9, 'peak': 121.4, 'nadir': 66.6}
+  f = 5 {'TIR': 91.8, 'TAR': 0.0, 'TBR': 8.2, 'peak': 109.1, 'nadir': 60.7}
+  f = 6 {'TIR': 83.3, 'TAR': 0.0, 'TBR': 16.7, 'peak': 98.9, 'nadir': 54.8}
+  f = 8 {'TIR': 68.9, 'TAR': 0.0, 'TBR': 31.1, 'peak': 92.0, 'nadir': 45.5}
+Table 8:
+  Nominal                      {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Breakfast skipped            {'TIR': 99.8, 'TAR': 0.2, 'TBR': 0.0, 'peak': 180.0, 'nadir': 70.8}
+  Lunch skipped                {'TIR': 94.7, 'TAR': 0.2, 'TBR': 5.1, 'peak': 180.0, 'nadir': 62.8}
+  Dinner skipped               {'TIR': 99.7, 'TAR': 0.3, 'TBR': 0.0, 'peak': 180.1, 'nadir': 75.4}
+  All meals skipped            {'TIR': 94.9, 'TAR': 0.0, 'TBR': 5.1, 'peak': 92.0, 'nadir': 62.8}
+  All meals delayed by 90 min  {'TIR': 84.6, 'TAR': 10.6, 'TBR': 4.8, 'peak': 222.9, 'nadir': 63.1}
+  p3 x 1 {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  p3 x 2 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 155.6, 'nadir': 79.4}
+  p3 x 3 {'TIR': 100.0, 'TAR': 0.0, 'TBR': 0.0, 'peak': 136.6, 'nadir': 72.9}
+  p3 x 4 {'TIR': 96.1, 'TAR': 0.0, 'TBR': 3.9, 'peak': 121.4, 'nadir': 66.6}
+optimum with w_hypo = 0: [ 7.107 10.718  5.29   0.   ] (identical: the hypoglycaemia term is inactive)
 
 ========================================================================================== 
-4. RÉGIME PÉRIODIQUE : orbite, coût périodique, gradient périodique 
+4. PERIODIC REGIME: ORBIT, PERIODIC COST, PERIODIC GRADIENT, FLOQUET MULTIPLIERS 
 ==========================================================================================
-Y0 sur l'orbite : [91.7977  0.      7.3     0.    ] | distance l1 à l'état basal : 0.202 | G0-Gb = -0.202
-J un jour = 172.787411 ; J périodique = 172.787407 ; écart relatif = 2.1e-08
-gradient un jour   : [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01]
-gradient périodique: [ 6.000e-04  1.000e-04 -1.000e-04  5.838e-01]
-gradient périodique par différences finies : [ 0.0023 -0.002   0.0006  0.584 ]
-écart relatif du composant 4 (coucher) un-jour vs périodique : 5.0 %
-Floquet (T=1440) : mu_X=8.14e-14 mu_I=5.38e-32 mu_m=5.38e-32 mu_G=1.58e-21 (int X = 3.519) ; nu = 0.02093
-Floquet, période courte Tp = 240, kappa = 12 :
-  mu_G  forme close 9.869658e-05  numérique 9.869658e-05  erreur relative 1.8e-11
-  mu_X  forme close 6.583426e-03  numérique 6.583426e-03  erreur relative 8.0e-14
-  mu_I  forme close 6.144212e-06  numérique 6.144212e-06  erreur relative 2.2e-10
-  mu_m  forme close 6.144212e-06  numérique 6.144212e-06  erreur relative 2.2e-10
-  écart max |G(t)-G(t-Tp)| entre les deux dernières périodes : 2.52e-07 mg/dL
+Y0 on the orbit: [91.7977  0.      7.3     0.    ] | l1 distance to the basal state: 0.202 | G0 - Gb = -0.202
+one-day J = 172.787411 ; periodic J = 172.787407 ; relative difference = 2.2e-08
+one-day gradient   : [-2.000e-04  1.000e-04 -1.000e-04  5.549e-01]
+periodic gradient  : [ 6.000e-04  1.000e-04 -1.000e-04  5.838e-01]
+periodic gradient by finite differences: [ 0.0013 -0.0013  0.0007  0.5855]
+relative difference of the bedtime component, one-day vs periodic: 5.0 %
+Floquet (T=1440): mu_X=8.14e-14 mu_I=5.38e-32 mu_m=5.38e-32 mu_G=1.58e-21 (int X = 3.519) ; nu = 0.02093
+Table 4: numerical check of the variational equation on a short period Tp = 240 min, kappa = 12 at t = 20, meal 60 g at t = 30
+  mu_G  closed form 9.8697e-05  numerical 9.8697e-05  relative error 1.8e-11
+  mu_X  closed form 6.5834e-03  numerical 6.5834e-03  relative error 8.0e-14
+  mu_I  closed form 6.1442e-06  numerical 6.1442e-06  relative error 2.2e-10
+  mu_m  closed form 6.1442e-06  numerical 6.1442e-06  relative error 2.2e-10
+  max |G(t) - G(t - Tp)| between the last two periods: 2.53e-07 mg/dL ; spr(Psi) = 6.5834e-03 (mu_X = 6.5834e-03)
+
+Section VII-F: convergence to the periodic orbit from three initial states, three days
+  high glucose               relative distance after 24 h: 5.6e-13 ; after 72 h: 4.9e-15
+  low glucose, high insulin  relative distance after 24 h: 1.1e-13 ; after 72 h: 1.0e-14
+  meal in the gut            relative distance after 24 h: 5.9e-12 ; after 72 h: 3.8e-14
+  empirical constant C = 22.0 (before the numerical floor 1e-9)
 
 ========================================================================================== 
-5. POPULATION VIRTUELLE (N = 300, jour 3, doses fixes) 
+5. SUBCUTANEOUS ABSORPTION DELAY (Table 5, Fig. 2): doses kappa* fixed, depot model (26) 
 ==========================================================================================
-graine 0 TIR [ 92.8  95.3  97.   98.3 100. ] | TAR [0.  1.7 3.  4.7 7.2] | TBR [0. 0. 0. 0. 0.] | min TIR 90.5 | max TBR 0.38 | patients TBR>0 : 8
-graine 1 TIR [ 91.8  94.8  96.8  98.2 100. ] | TAR [0.  1.8 3.2 5.2 8.2] | TBR [0. 0. 0. 0. 0.] | min TIR 89.9 | max TBR 0.64 | patients TBR>0 : 11
-graine 2 TIR [ 92.3  94.8  96.7  98.1 100. ] | TAR [0.  1.9 3.3 5.2 7.7] | TBR [0. 0. 0. 0. 0.] | min TIR 90.1 | max TBR 0.43 | patients TBR>0 : 8
-graine 3 TIR [ 92.4  94.7  96.8  98.1 100. ] | TAR [0.  1.9 3.2 5.3 7.6] | TBR [0. 0. 0. 0. 0.] | min TIR 90.2 | max TBR 0.56 | patients TBR>0 : 9
-graine 4 TIR [ 92.4  95.   96.9  98.1 100. ] | TAR [0.  1.9 3.1 5.  7.6] | TBR [0. 0. 0. 0. 0.] | min TIR 90.4 | max TBR 0.54 | patients TBR>0 : 10
-graine 5 TIR [ 92.3  95.   96.6  98.  100. ] | TAR [0.  2.  3.4 5.  7.7] | TBR [0. 0. 0. 0. 0.] | min TIR 88.5 | max TBR 0.42 | patients TBR>0 : 8
-bande 5-95 : max 206.2 ; min 71.3 mg/dL
+  t1/2 =   0.7 min  instantaneous (0.7 min)  TIR 99.88  TAR 0.12  TBR 0.00  max G 180.0
+  t1/2 =  34.7 min  rapid-acting             TIR 92.26  TAR 7.74  TBR 0.00  max G 209.7
+  t1/2 =  86.6 min  regular                  TIR 90.50  TAR 9.50  TBR 0.00  max G 221.0
+  t1/2 = 0.001 min (limit ka -> infinity)    TIR 99.61  TAR 0.39  TBR 0.00  max G 180.05  (Table 17: 99.6 / 0.4 / 0.0 / 180.1)
+  t1/2 = 35 min (Fig. 2)                     TIR 92.24  TAR 7.76  TBR 0.00  max G 209.89
 
 ========================================================================================== 
-6. FIGURES (EPS + PDF) 
+6. VIRTUAL POPULATION (N = 300, day 3, fixed doses kappa*) 
 ==========================================================================================
-convergence : constante empirique C = 22.0 (avant le plancher numérique 1e-9)
-minima par scénario (Fig. 4d) : [np.float64(85.9), np.float64(70.8), np.float64(62.8), np.float64(75.4), np.float64(62.8), np.float64(63.1)]
-figures écrites dans /mnt/attach/outputs/these_corrigee/article_impulsif/figures
+seed 0 TIR [ 92.8  95.3  97.   98.3 100. ] | TAR [0.  1.7 3.  4.7 7.2] | TBR [0. 0. 0. 0. 0.] | min TIR 90.5 | max TBR 0.38 | patients with TBR>0: 8
+seed 1 TIR [ 91.8  94.8  96.8  98.2 100. ] | TAR [0.  1.8 3.2 5.2 8.2] | TBR [0. 0. 0. 0. 0.] | min TIR 89.9 | max TBR 0.64 | patients with TBR>0: 11
+seed 2 TIR [ 92.3  94.8  96.7  98.1 100. ] | TAR [0.  1.9 3.3 5.2 7.7] | TBR [0. 0. 0. 0. 0.] | min TIR 90.1 | max TBR 0.43 | patients with TBR>0: 8
+seed 3 TIR [ 92.4  94.7  96.8  98.1 100. ] | TAR [0.  1.9 3.2 5.3 7.6] | TBR [0. 0. 0. 0. 0.] | min TIR 90.2 | max TBR 0.56 | patients with TBR>0: 9
+seed 4 TIR [ 92.4  95.   96.9  98.1 100. ] | TAR [0.  1.9 3.1 5.  7.6] | TBR [0. 0. 0. 0. 0.] | min TIR 90.4 | max TBR 0.54 | patients with TBR>0: 10
+seed 5 TIR [ 92.3  95.   96.6  98.  100. ] | TAR [0.  2.  3.4 5.  7.7] | TBR [0. 0. 0. 0. 0.] | min TIR 88.5 | max TBR 0.42 | patients with TBR>0: 8
+5-95 band: max 206.2 ; min 71.3 mg/dL
+
+========================================================================================== 
+7. FOUR PULSES AGAINST DISCRETISED INFUSION (Table 9) 
+==========================================================================================
+four pulses: J = 172.79, dose-dependent part 19.31, sum 23.1, {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}, price of doses 1.93, integral part 170.85
+Delta = 30 min (48 slots): J = 171.69, J - floor = 18.22, sum = 24.5, TIR 99.6, min G 81.0 ; price 1.14, integral part 170.56 ; 6 active slots ; largest dose 6.70 ; time 409 s
+   injection slots used (minutes relative to the nearest meal start): [-30, 0] ; sum of the doses within 60 min of each meal: [7.54, 11.42, 5.59] ; bedtime dose: 0.0
+   relative cost difference with the four pulses: 0.63 % ; share of the dose-dependent part: 5.7 %
+Delta = 10 min (144 slots): J = 170.51, J - floor = 17.04, sum = 24.1, TIR 99.6, min G 81.8 ; price 0.49, integral part 170.03 ; 16 active slots ; largest dose 3.03 ; time 644 s
+   injection slots used (minutes relative to the nearest meal start): [-40, -30, -20, -10, 0, 10] ; sum of the doses within 60 min of each meal: [7.38, 11.32, 5.44] ; bedtime dose: 0.0
+   relative cost difference with the four pulses: 1.32 % ; share of the dose-dependent part: 11.8 %
+
+========================================================================================== 
+8. INJECTION LEAD TIME AND MEAL SHIFTS (Tables 11 and 12) 
+==========================================================================================
+Table 11: lead time of the three pre-meal injections, doses kappa* (designed for 10 min)
+  lead  0 min {'TIR': 98.0, 'TAR': 2.0, 'TBR': 0.0, 'peak': 181.8, 'nadir': 89.8}
+  lead 10 min {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  lead 20 min {'TIR': 97.4, 'TAR': 2.6, 'TBR': 0.0, 'peak': 182.6, 'nadir': 76.9}
+  lead 30 min {'TIR': 95.5, 'TAR': 4.4, 'TBR': 0.1, 'peak': 187.3, 'nadir': 69.7}
+  lead 45 min {'TIR': 92.2, 'TAR': 6.5, 'TBR': 1.3, 'peak': 195.8, 'nadir': 64.0}
+  lead 60 min {'TIR': 89.6, 'TAR': 8.1, 'TBR': 2.3, 'peak': 204.4, 'nadir': 62.9}
+Table 12: meals shifted by Delta; injections at the clock times, or following the meals (10 min before)
+  Delta =  -90 clock times {'TIR': 87.4, 'TAR': 12.6, 'TBR': 0.0, 'peak': 243.3, 'nadir': 72.1} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Delta =  -60 clock times {'TIR': 90.3, 'TAR': 9.7, 'TBR': 0.0, 'peak': 244.0, 'nadir': 79.0} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Delta =  -30 clock times {'TIR': 93.6, 'TAR': 6.4, 'TBR': 0.0, 'peak': 209.6, 'nadir': 86.5} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Delta =   30 clock times {'TIR': 93.2, 'TAR': 5.8, 'TBR': 0.9, 'peak': 192.9, 'nadir': 65.3} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Delta =   60 clock times {'TIR': 88.1, 'TAR': 8.9, 'TBR': 3.0, 'peak': 209.8, 'nadir': 62.9} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+  Delta =   90 clock times {'TIR': 84.6, 'TAR': 10.6, 'TBR': 4.8, 'peak': 222.9, 'nadir': 63.1} | following the meals {'TIR': 99.6, 'TAR': 0.4, 'TBR': 0.0, 'peak': 180.1, 'nadir': 85.9}
+Virtual population with meal-time jitter uniform on +-60 min (seed 0, 3 days, day 3)
+  injections at clock times        patients with TBR>0: 114 ; max TBR 3.2 ; 5th percentile of min G 60.8 ; median TIR 94.4
+  injections following the meals   patients with TBR>0:   0 ; max TBR 0.0 ; 5th percentile of min G 84.8 ; median TIR 97.3
+
+========================================================================================== 
+9. GLUCOSE-BASED RESCUE RULE (Table 13): 15 g when G < 80 mg/dL, at most once every 30 min 
+==========================================================================================
+  Nominal                      no rule: TAR 0.4 TBR 0.0 min G 85.9 | with rule: TAR 0.4 TBR 0.0 min G 85.9 [0 rescues]
+  Lunch skipped                no rule: TAR 0.2 TBR 5.1 min G 62.8 | with rule: TAR 0.2 TBR 0.0 min G 77.8 [1 rescues]
+  All meals skipped            no rule: TAR 0.0 TBR 5.1 min G 62.8 | with rule: TAR 0.0 TBR 0.0 min G 77.8 [3 rescues]
+  All meals delayed by 90 min  no rule: TAR 10.6 TBR 4.8 min G 63.1 | with rule: TAR 11.9 TBR 0.0 min G 77.6 [3 rescues]
+  Doses multiplied by 4        no rule: TAR 0.0 TBR 3.9 min G 66.6 | with rule: TAR 0.0 TBR 0.0 min G 70.7 [5 rescues]
+Threshold sensitivity on the nominal day:
+  threshold 90: TIR 90.7 TBR 0.0 min G 88.4 [3 rescues]
+  threshold 70: TIR 99.6 TBR 0.0 min G 85.9 [0 rescues]
+Virtual population, meal times jittered by +-60 min, injections at clock times (seed 0):
+  without rule: patients with TBR>0: 114, median TAR 5.1 ; with rule: patients with TBR>0: 0, median TAR 6.8
+
+========================================================================================== 
+10. BASAL-INSULIN MISMATCH (Table 14): fasting plasma insulin Ib + delta, nominal doses 
+==========================================================================================
+  delta =  -2.0  fasting G =  181.8  TIR  16.9  TAR  83.1  TBR   0.0  min G 167.5
+  delta =  -1.0  fasting G =  122.2  TIR  87.3  TAR  12.7  TBR   0.0  min G 113.5
+  delta =  -0.5  fasting G =  105.0  TIR  92.2  TAR   7.8  TBR   0.0  min G  97.8
+  delta =   0.0  fasting G =   92.0  TIR  99.6  TAR   0.4  TBR   0.0  min G  85.9
+  delta =   0.5  fasting G =   81.9  TIR 100.0  TAR   0.0  TBR   0.0  min G  76.6
+  delta =   1.0  fasting G =   73.8  TIR  99.8  TAR   0.0  TBR   0.2  min G  69.1
+  delta =   2.0  fasting G =   61.6  TIR  24.9  TAR   0.0  TBR  75.1  min G  57.9
+
+========================================================================================== 
+11. SAFETY MARGIN BELOW THE TARGET (Table 15): design target Gdesign, N = 300, meal loads +-25 % 
+==========================================================================================
+Nominal doses on the population: 263 of 300 patients go above 180 mg/dL at some time
+  Gdesign 180: doses [ 7.107 10.718  5.29   0.   ] total 23.1 | nominal peak 180.1 | TAR median 3.0, 95th 7.2 | patients with TBR   8 | max TBR 0.4
+  Gdesign 170: doses [ 9.21  13.008  7.293  0.   ] total 29.5 | nominal peak 170.1 | TAR median 1.6, 95th 5.0 | patients with TBR  52 | max TBR 0.8
+  Gdesign 160: doses [11.547 15.558  9.518  0.   ] total 36.6 | nominal peak 160.1 | TAR median 0.0, 95th 2.6 | patients with TBR  83 | max TBR 1.1
+  Gdesign 150: doses [14.164 18.418 12.008  0.   ] total 44.6 | nominal peak 150.1 | TAR median 0.0, 95th 1.2 | patients with TBR 142 | max TBR 2.6
+  Gdesign 140: doses [17.119 21.651 14.817  0.   ] total 53.6 | nominal peak 140.1 | TAR median 0.0, 95th 0.0 | patients with TBR 192 | max TBR 5.8
+
+========================================================================================== 
+12. DOSE SIZE AND UNIT CONVERSION (Table 16): re-optimisation when p1 is divided by 1, 2, 4, 8 
+==========================================================================================
+Conversion: D = 15 kappa V_I k_e / (1000 n), V_I = 8.4 L, k_e = 0.138 /min
+  p1/1: no bolus TIR 87.0 peak 245 | kappa* [ 7.1 10.7  5.3] (bedtime 0.000) | D [2.47 3.73 1.84] U (sum 8.04) | ICR [24. 19. 30.] g/U | TIR with kappa* 99.61 | nu = 0.0209, exp(-nu T) = 8.1e-14
+  p1/2: no bolus TIR 75.5 peak 309 | kappa* [11.1 14.7  9.3] (bedtime 0.000) | D [3.86 5.11 3.23] U (sum 12.19) | ICR [16. 14. 17.] g/U | TIR with kappa* 99.58 | nu = 0.0154, exp(-nu T) = 2.3e-10
+  p1/4: no bolus TIR 54.4 peak 393 | kappa* [13.1 16.8 11.3] (bedtime 0.000) | D [4.55 5.83 3.92] U (sum 14.30) | ICR [13. 12. 14.] g/U | TIR with kappa* 99.56 | nu = 0.0077, exp(-nu T) = 1.5e-05
+  p1/8: no bolus TIR 30.5 peak 510 | kappa* [14.1 18.  12.3] (bedtime 0.000) | D [4.9  6.25 4.28] U (sum 15.43) | ICR [12. 11. 13.] g/U | TIR with kappa* 99.55 | nu = 0.0039, exp(-nu T) = 3.9e-03
+  sum of the converted doses for p1/8 per kg (70 kg): see D sum above / 70
+
+========================================================================================== 
+13. BEDTIME SLOT WITH AN EXTRA SNACK AT 23:10 (Section VII-A) 
+==========================================================================================
+Nominal day: kappa_4* = 0.0 ; gradient at the bound: 0.5549
+  extra snack 30 g at 23:10: kappa* = [ 7.1074 10.718   5.2903  0.    ] ; J = 172.787
+  extra snack 45 g at 23:10: kappa* = [ 7.1075 10.718   5.2903  1.6373] ; J = 173.777
+Re-optimised variants of the paper: kappa_4* in every re-optimised case
+  Gdesign 170 (Table 15): kappa_4* = 0.0000
+  Gdesign 160 (Table 15): kappa_4* = 0.0000
+  Gdesign 150 (Table 15): kappa_4* = 0.0000
+  Gdesign 140 (Table 15): kappa_4* = 0.0000
+  p1/2 (Table 16): kappa_4* = 0.0000
+  p1/4 (Table 16): kappa_4* = 0.0000
+  p1/8 (Table 16): kappa_4* = 0.0000
+figure written: fig1_nominal_day.pdf / .eps
+figure written: fig2_depot.pdf / .eps
+figure written: fig3_convergence.pdf / .eps
+figure written: fig4_population.pdf / .eps
+figure written: fig5_stress.pdf / .eps
+
+Done.

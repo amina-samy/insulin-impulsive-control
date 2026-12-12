@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code in your research, please cite it as below."
-title: "Optimal Periodic Impulsive Insulin Delivery for Type 1 Diabetes"
+title: "Code for: Impulsive Optimal Control of Type 1 Diabetes: Extending the Bergman Model with Meal Absorption Dynamics"
 authors:
   - family-names: "Essamy"
     given-names: "Amina"
@@ -10,8 +10,9 @@ authors:
     given-names: "Abdessamad"
   - family-names: "Ferjouchia"
     given-names: "Hanane"
-version: "1.0.0"
-doi: "10.5281/zenodo.23289271"
-date-released: "2026-10-10"
+version: "1.0.2"
+# Concept DOI of the Zenodo record: always resolves to the latest version.
+doi: "10.5281/zenodo.23289270"
+date-released: "2026-12-12"
 license: MIT
 repository-code: "https://github.com/amina-samy/insulin-impulsive-control"
